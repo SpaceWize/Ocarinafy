@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ocarinafyer: song files into ocarina tabs</title>
+<meta name="description" content="Turn a song file into tabs for a 12-hole alto C ocarina, with a fingering picture over every note.">
+<meta property="og:title" content="Ocarinafyer">
+<meta property="og:description" content="Turn a song file into tabs for a 12-hole alto C ocarina, with a fingering picture over every note.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 0 476 476'%3E%3Cpath d='M466 40C478 38 482 50 474 61C420 122 362 180 327 235C292 290 270 340 267 408Q266 426 249 426L206 426Q190 426 189 410C186 366 160 346 110 344C58 342 20 330 18 290C16 245 70 205 130 172C230 118 360 72 466 40Z' fill='%231f3f9e'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='112' cy='250' r='34'/%3E%3Ccircle cx='222' cy='173' r='34'/%3E%3Ccircle cx='312' cy='186' r='34'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#555;--hole:#111;--body:#fff;--open:#fff;--line:#ccc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grandstander","Nunito",sans-serif;line-height:1.05;margin:0}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:32px}
+.w{max-width:1160px;margin:auto;padding:0 18px}p{max-width:68ch}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:800}
+:focus-visible{outline:3px solid #ff8a3c;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Nunito:wght@500;800&display=swap">
+</head><body>
+<style>
+.hero{padding:32px 0 26px;border-bottom:2px solid var(--line)}
+.hero p{margin:10px 0 0}#big svg{display:block;width:100%;max-width:560px;margin:0 auto}
+#notes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#notes button{background:#fff;border:2px solid #111;color:#111;min-width:56px}#notes button[aria-pressed=true]{background:#111;color:#fff}
+#say{text-align:center;margin:8px auto 14px;font-weight:800;min-height:1.6em}
+</style>
+<header class="hero"><div class="w"><h1>Ocarinafyer</h1><p>Turn a song file into ocarina tabs, or type in the notes yourself.</p><p>This is made for a 12-hole alto C ocarina. Black holes are covered, white holes are open. Pick a note to see and hear it. For most sharps, add your right ring finger.</p>
+<div id="big"></div><p id="say" aria-live="polite"></p><div id="notes"></div></div></header>
+<style>
+.song{padding:34px 0 10px;border-bottom:2px solid var(--line)}.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.play{background:var(--hole);color:var(--bg)}.song p{margin:6px 0 14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:12px 6px;margin-bottom:22px}
+.n{width:calc(12.5% - 6px);text-align:center;border-radius:12px;padding:5px 3px;break-inside:avoid}.n svg{width:100%;display:block}.n b{font-size:19px;display:block;line-height:1.2}.n i{min-height:1.3em;font-style:normal;font-size:14px;color:var(--soft);display:block;line-height:1.3}.n span{display:block;font-size:15px;line-height:1.3;min-height:1.3em}
+.n.on{background:#ffe58a}
+#mine .n{cursor:pointer;border:2px solid transparent;touch-action:manipulation}#mine .n:hover{border-color:var(--line)}#mine .n.bad{border:2px dashed #c2410c}#mine .n.bad em{color:#a8200d}#mine .n.sel{border:2px solid #1f3f9e;background:#e4ebff}#mine .n.on{background:#ffe58a}.n em{display:block;font-style:normal;font-size:13px;font-weight:800;line-height:1.2}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.bar button,#ed button,#up1 button{background:#fff;border:2px solid #111}.bar button:disabled,#ed button:disabled,#up1 button:disabled{opacity:.35;cursor:default}#ed button[aria-pressed=true]{background:#111;color:#fff}.bar .main,#up1 .main{background:#1f3f9e;border-color:#1f3f9e;color:#fff}
+#up1{border:2px dashed #1f3f9e;border-radius:16px;padding:16px;margin:18px 0}#up1.over{background:#e4ebff}#up1 h3{margin:0 0 4px}#up1 #h2b{margin-top:22px}#make{font-size:20px;padding:12px 26px}#up1 p{margin:6px 0}#up1 select{font:inherit;min-height:44px;border:2px solid #111;border-radius:12px;background:#fff;padding:6px 10px;max-width:100%}#up1 input[type=range]{width:100%;padding:0;accent-color:#1f3f9e;height:32px;border:0}#up1 progress{width:100%;height:14px;accent-color:#1f3f9e}#file{position:absolute;opacity:0;width:1px!important;height:1px;overflow:hidden}#upmsg{font-weight:800}#bpm{width:90px!important}summary{cursor:pointer;font-weight:800;padding:8px 0}#wbox{margin:6px 0}#create+span{flex:1 1 220px}
+#ed{background:#e4ebff;border-radius:16px;padding:12px 14px;margin:-10px 0 22px}#ed>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#ed strong{min-width:64px}#ed input{width:170px;padding:8px 10px}#fit{font-weight:800}#fit.no{color:#a8200d}
+@media(max-width:900px){.n{width:calc(16.66% - 5px)}}@media(max-width:560px){.n{width:calc(25% - 5px)}}#all{display:none}
+</style>
+<main class="w"><section id="all"><p>For an alto C ocarina. Black holes are covered, white holes are open. On each picture the left hand is on the left, index finger first, and the two circles beside the mouthpiece are the thumb holes underneath. The tiny holes are for low A, low A#, low B, C# and D#.</p><div class="row"></div></section>
+<style>
+.make{padding:34px 0 50px}.make h3{font-size:24px;margin:26px 0 0}.make textarea,.make input{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;font-size:16px}.make label{font-weight:800;display:block;margin:12px 0 4px}
+#err{color:#a8200d;font-weight:800}
+@media print{:root{color-scheme:light!important}.make,.play,#notes,#say,#big{display:none}.hero{background:#fff;color:#000;padding:0}.song{break-inside:avoid;padding:14px 0}.n{width:calc(12.5% - 6px);padding:2px 0}.n svg{width:72%;margin:auto}.n b{font-size:14px}.n i{font-size:11px}.n span{font-size:13px}.row{gap:4px 6px;margin-bottom:3px}#all{display:block}#all .n{width:calc(16.66% - 6px);margin-bottom:12px}#all .n svg{width:88%}#all .n i{font-size:12px}.hero p{display:none}#songs .song{break-before:page;border:0}.hero{border:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+
+
+<section class="make"><h2>Make your own chart</h2>
+<div id="up1"><h3>1. Your song</h3><p>An MP3 or WAV, or a recording of you singing it. It stays on this device.</p>
+<div class="bar"><button id="pickf">Choose a song file</button><span id="fname"></span><input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" tabindex="-1" aria-label="Song file"></div>
+<div id="opts" hidden><div class="bar"><label for="kind">What's in it</label><select id="kind"><option value="voice">A singer with a band</option><option value="solo">One voice or one instrument</option><option value="full">Piano chords or several instruments</option></select></div>
+<details><summary>Use only part of the song</summary><label for="from">Start at <span id="fromt">0:00</span></label><input type="range" id="from" min="0" max="0" step="1" value="0">
+<div class="bar"><label for="secs">How much</label><select id="secs"><option value="9999" selected>The whole song</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option></select><button id="hearf">Play this part</button></div></details></div>
+<h3 id="h2b">2. Your words</h3><p id="inph">Paste the whole song, one line per line. Write (pause) where the singer stops. Got notes and no song file? Paste those here instead.</p>
+<textarea id="inp" rows="6" spellcheck="false" aria-labelledby="h2b" aria-describedby="inph"></textarea>
+<div class="bar"><button id="make" class="main">Make my chart</button><button id="hearv" hidden>Hear just the singing</button></div>
+<progress id="prog" max="1" value="0" hidden aria-label="Progress"></progress><p id="upmsg" role="status"></p></div>
+<div class="bar"><label for="bpm" style="margin:0">Speed</label><input id="bpm" type="number" min="40" max="240" value="100"><button id="undo">Undo</button><button id="redo">Redo</button></div>
+<div class="bar" id="keep"><label for="ttl" style="margin:0">Song name</label><input id="ttl" value="My song" maxlength="120"><button id="keepit" class="main">Save to Songbook</button><button id="copyit" hidden>Save as a new song</button><span id="kept" role="status"></span></div>
+<details id="more"><summary>More tools</summary>
+<label>Shift the whole song</label><div class="bar"><button id="down">Down a half step</button><button id="up">Up a half step</button><button id="best">Find the best fit</button></div>
+<label for="src">Edit the notes as text</label><p>Each letter is one beat. C' is high, A, is low, F# is sharp and R is a rest. A dash adds a beat, a dot adds half a beat, ~ makes a half-beat note and ~~ a quarter-beat one. Words go on a line that starts with &gt; and _ skips a note.</p><textarea id="src" rows="5" spellcheck="false">C C G G A A G-
+> Twin- kle twin- kle lit- tle star
+F F E E D D C-
+> How I won- der what you are</textarea><div class="bar"><button id="create">Create</button></div><p id="err" role="status"></p></details>
+<p id="fit" role="status"></p><p id="shift"></p><div id="mine"></div></section><style>
+.make{border-bottom:2px solid var(--line)}#book{padding:34px 0 28px;border-bottom:2px solid var(--line)}#ready{margin:34px 0 14px}#songs{padding-bottom:50px}#songs .song{padding:0;margin-bottom:10px;border:2px solid var(--line);border-radius:14px}#songs summary{padding:12px 16px;min-height:48px}#songs summary h3{display:inline;font-size:21px;margin:0}#songs .in{padding:0 16px 8px}#songs .in .play{margin:4px 0 6px}#book h2{margin-bottom:14px}#book p{margin:6px 0 14px}#list{list-style:none;margin:0;padding:0;display:grid;gap:10px}#list li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px}#list li.now{border-color:#1f3f9e;background:#e4ebff}#list div{flex:1 1 200px;overflow-wrap:anywhere}#list b{display:block;font-size:19px;line-height:1.25}#list small{font-size:14px;color:var(--soft)}#list button{background:#fff;border:2px solid #111}#list .go{background:#1f3f9e;border-color:#1f3f9e;color:#fff}#list .sure{background:#a8200d;border-color:#a8200d;color:#fff}.top h2{overflow-wrap:anywhere}#keep #ttl{width:min(100%,280px)}#kept{font-weight:800}
+footer{padding-bottom:34px;color:var(--soft)}footer a{color:#1f3f9e}
+@media print{#book,#ready,footer{display:none}#songs{padding:0}#songs .song{border:0;margin:0}#songs summary{list-style:none;padding:0}#songs summary::-webkit-details-marker{display:none}#songs summary h3{font-size:32px}#songs .in{padding:0}#songs details::details-content{content-visibility:visible;block-size:auto}}</style><section id="book"><h2>Songbook</h2><p id="bookp">Songs you save show up here, ready to practise. They stay in this browser, so clearing its data deletes them.</p><ul id="list"></ul><p id="bmsg" role="status"></p></section><h2 id="ready">Ready-made songs</h2><div id="songs"></div></main>
+<footer class="w"><p>Made by Space Wize. The listening is done by Basic Pitch from Spotify, and the singing is found by Spleeter from Deezer. <a href="THIRD-PARTY-LICENSES.txt">Credits and licences</a></p></footer>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// order: left index, middle, ring, pinky | right index, middle, ring, pinky | left thumb, right thumb | left subhole, right subhole
+const F={"A,":"1111 1111 11 11","A#,":"1111 1111 11 10","B,":"1111 1111 11 01",C:"1111 1111 11 00","C#":"1111 1110 11 01",D:"1111 1110 11 00","D#":"1111 1100 11 01",E:"1111 1100 11 00",F:"1111 1000 11 00","F#":"1111 0010 11 00",G:"1111 0000 11 00","G#":"1101 0010 11 00",A:"1101 0000 11 00","A#":"1001 0010 11 00",B:"1001 0000 11 00","C'":"0001 0000 11 00","C#'":"0001 0010 01 00","D'":"0001 0000 01 00","D#'":"0001 0010 00 00","E'":"0001 0000 00 00","F'":"0000 0000 00 00"};
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11},LOW=-3,HIGH=17;
+// A note's pitch is m: half steps from C. null is a rest.
+const oct=m=>Math.floor(m/12),key=m=>m==null?'R':NAMES[m-12*oct(m)]+(m<0?','.repeat(-oct(m)):"'".repeat(oct(m)));
+const semi=n=>LET[n[0]]+(n.includes('#')?1:0)+12*(n.split("'").length-n.split(',').length);
+const label=n=>n=='R'?'rest':['very low ','low ','','high ','very high '][Math.max(-2,Math.min(2,n.split("'").length-n.split(',').length))+2]+n.replace(/[,']/g,'');
+const why=m=>m==null?'':m<LOW?'too low':m>HIGH?'too high':F[key(m)]?'':'no fingering yet';
+// Hole centres: left index, middle, ring, pinky, right index, middle, ring, pinky, left small, right small, left thumb, right thumb
+const HOLES=[[56,288],[112,250],[167,212],[222,173],[271,236],[312,186],[351,143],[394,104],[150,290],[277,155],[144,392],[320,342]],N=['index','middle','ring','pinky'];
+const BODY='M466 40C478 38 482 50 474 61C420 122 362 180 327 235C292 290 270 340 267 408Q266 426 249 426L206 426Q190 426 189 410C186 366 160 346 110 344C58 342 20 330 18 290C16 245 70 205 130 172C230 118 360 72 466 40Z';
+function pic(n,big){const box=`<svg viewBox="8 ${big?20:30} 476 ${big?412:404}" role="img" aria-label="`;
+if(!F[n])return box+`${n=='R'?'Rest':'No fingering for '+label(n)}">${n=='R'?'<path d="M200 235H290" stroke="#555" stroke-width="24" stroke-linecap="round"/>':`<path d="${BODY}" fill="#e3e6ee" stroke="#9aa3bb" stroke-width="5" stroke-linejoin="round"/><text x="180" y="290" font-size="120" text-anchor="middle" fill="#555" font-weight="800">?</text>`}</svg>`;
+const f=F[n].replace(/ /g,''),at=[0,1,2,3,4,5,6,7,10,11,8,9],w=big?3:5,t=(x,y,z,k,q)=>`<text x="${x}" y="${y}" font-size="${q}" text-anchor="middle" fill="${k}" font-weight="800">${z}</text>`;
+let s=box+`Fingering for ${label(n)}"><path d="${BODY}" fill="#1f3f9e" stroke="#142a6e" stroke-width="${w}" stroke-linejoin="round"/>`;
+HOLES.forEach(([x,y],i)=>{const on=f[at[i]]=='1';s+=`<circle cx="${x}" cy="${y}" r="${i==8||i==9?13:24}" fill="${on?'#111':'#fff'}" stroke="${i>9?'#111':'#fff'}" stroke-width="${w}"/>`;if(big&&i!=8&&i!=9)s+=t(x,y+4.5,i<8?N[i%4]:'thumb',on?'#fff':'#111',13)});
+if(big)s+=t(88,150,'Left hand','#111',17)+t(425,215,'Right hand','#111',17)+t(228,412,'blow','#fff',15);
+return s+'</svg>'}
+function parse(txt){const out=[],bad=[];txt.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]=='>'){const r=out.at(-1);if(r){const w=l.slice(1).trim().split(/\s+/).map(x=>x=='_'?'':x);r.forEach((x,i)=>x.w=w[i]??'');r.extra=w.slice(r.length)}return}
+const r=[];l.replace(/[’‘]/g,"'").replace(/♯/g,'#').replace(/♭/g,'b').split(/\s+/).forEach(k=>{const m=k.match(/^(?:([a-gA-G])([#b]?)('{0,2}|,{0,2})|[rR])(-*)(\.?)(~{0,2})$/);if(!m||m[6]&&(m[4]||m[5])){bad.push(k);return}
+r.push({m:m[1]?LET[m[1].toUpperCase()]+(m[2]=='#'?1:m[2]?-1:0)+12*(m[3][0]=="'"?m[3].length:-m[3].length):null,b:m[6]?.5/m[6].length:1+m[4].length+(m[5]?.5:0),w:''})});if(r.length)out.push(r)});return{out,bad}}
+const len=b=>b==.25?'~~':b==.5?'~':'-'.repeat(Math.floor(b)-1)+(b%1?'.':'');
+const write=o=>o.map(r=>{const w=[...r.map(x=>x.w||'_'),...(r.extra||[]).map(x=>x||'_')];while(w.at(-1)=='_')w.pop();return r.map(x=>key(x.m)+len(x.b)).join(' ')+(w.length?'\n> '+w.join(' '):'')}).join('\n');
+const beats=b=>b==.25?'¼ beat':b==.5?'½ beat':b==1?'1 beat':Math.floor(b)+(b%1?'½':'')+' beats';
+const cell=(x,r,at='')=>`<div class="n${why(x.m)?' bad':''}"${at}>${pic(key(x.m))}<b>${label(key(x.m))}</b>${why(x.m)?`<em>${why(x.m)}</em>`:''}${r.some(y=>y.w)?`<span>${esc(x.w.replace(/_/g,' '))}</span>`:''}<i>${x.b==1?'':beats(x.b)}</i></div>`;
+const rows=o=>o.map(r=>`<div class="row">${r.map(x=>cell(x,r)).join('')}</div>`).join('');
+let ac,timer,live=[],btn;
+function tone(m,at,d){if(m==null)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=523.25*2**(m/12);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.25,at+.03);g.gain.setValueAtTime(.25,at+Math.max(.04,d-.08));g.gain.linearRampToValueAtTime(0,at+d-.02);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+d);live.push(o)}
+function stop(){clearTimeout(timer);live.forEach(o=>{try{o.stop()}catch{}});live=[];document.querySelectorAll('.n.on').forEach(e=>e.classList.remove('on'));if(btn)btn.textContent=btn.dataset.t;btn=null}
+function audio(){ac??=new AudioContext();ac.resume()}
+function play(b,sec,o,bpm,from=0){if(btn==b)return stop();stop();audio();btn=b;b.dataset.t=b.textContent;b.textContent='Stop';const c=[...sec.querySelectorAll('.n')],s=o.flat();let i=from;(function step(){c[i-1]?.classList.remove('on');if(i>=s.length)return stop();const d=s[i].b*60/bpm;tone(s[i].m,ac.currentTime+.02,d);c[i].classList.add('on');i++;timer=setTimeout(step,d*1000)})()}
+function song(host,t,note,txt,bpm){const o=parse(txt).out,s=document.createElement('section');s.className='song';s.innerHTML=`<details><summary><h3>${esc(t)}</h3></summary><div class="in"><p>${note}</p><button class="play">Play</button>${rows(o)}</div></details>`;s.querySelector('details').ontoggle=e=>{if(!e.target.open&&btn&&s.contains(btn))stop()};s.querySelector('button').onclick=e=>play(e.currentTarget,s,o,bpm);host.append(s)}
+[["Mary Had a Little Lamb","Only four notes: C, D, E and G. A note with no length marked is 1 beat, here and in every song.",`E D C D E E E-
+> Ma- ry had a lit- tle lamb,
+D D D- E G G-
+> lit- tle lamb, lit- tle lamb,
+E D C D E E E E
+> Ma- ry had a lit- tle lamb, its
+D D E D C---
+> fleece was white as snow.`,110],
+["Ode to Joy","Opening theme, Beethoven. Five notes, C up to G.",`E E F G G F E D
+C C D E E. D~ D-
+E E F G G F E D
+C C D E D. C~ C-`,100],
+["Jingle Bells","Chorus, James Lord Pierpont. The same five notes, C up to G.",`E E E- E E E-
+> Jin- gle bells, jin- gle bells,
+E G C. D~ E---
+> jin- gle all the way!
+F F F. F~ F E E
+> Oh, what fun it is to ride
+E~ E~ E D D E D- G-
+> in a one- horse o- pen sleigh, hey!
+E E E- E E E-
+> Jin- gle bells, jin- gle bells,
+E G C. D~ E---
+> jin- gle all the way!
+F F F. F~ F E E
+> Oh, what fun it is to ride
+E~ E~ G G F D C---
+> in a one- horse o- pen sleigh!`,150],
+["Joy to the World","Traditional. No sharps, C up to high C. The first line is the scale going down.",`C'- B. A~ G-- F E- D- C--
+> Joy to the world! the Lord is come;
+G A-- A B-- B C'--
+> let earth re- ceive her King!
+C' C' B A G G. F~ E
+> Let ev- _ 'ry _ heart
+C' C' B A G G. F~ E
+> pre- pare _ Him _ room,
+E E E E E~ F~ G--
+> and heav'n and na- ture _ sing,
+F~ E~ D D D D~ E~ F--
+> and _ heav'n and na- ture _ sing,
+E~ D~ C C'- A
+> and _ heav'n, _ and
+G. F~ E F E- D- C--
+> heav'n, _ _ and na- ture sing.`,150],
+["Silent Night","Franz Xaver Gruber. Harder: it goes all the way up to high F, where every hole is open.",`G. A~ G E-- G. A~ G E--
+> Si- _ lent night, ho- _ ly night,
+D'- D' B-- C'- C' G--
+> all is calm, all is bright.
+A- A C'. B~ A
+> Round yon vir- _ gin
+G. A~ G E--
+> moth- er and child,
+A- A C'. B~ A
+> ho- ly in- fant so
+G. A~ G E--
+> ten- der and mild,
+D'- D' F'. D'~ B C'-- E'--
+> sleep in heav- en- ly peace, _
+C' G E G. F~ D C--
+> sleep _ in heav- en- ly peace.`,100]].forEach(a=>song($('songs'),...a));
+const FLAT={'A#':'Bb','C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab'};
+const HOW={"A#,":"Play C, and cover the left small hole.","C#":"Play D, and cover the right small hole.","D#":"Play E, and cover the right small hole.","F#":"Play G, and add your right ring finger.","G#":"Play A, and add your right ring finger.","A#":"Play B, and add your right ring finger.","C#'":"Play high D, and add your right ring finger.","D#'":"Play high E, and add your right ring finger.","A,":"Slide both middle fingers forward to cover the two small holes.","B,":"Slide your right middle finger forward to cover its small hole too.",C:"All ten main holes covered. Blow gently.",D:"From C, lift right pinky.",E:"From D, lift right ring finger.",F:"From E, lift right middle finger.",G:"From F, lift right index finger. Right thumb stays on.",A:"From G, lift left ring finger. Left pinky stays on.",B:"From A, lift left middle finger.","C'":"From B, lift left index finger. Both thumbs and left pinky stay on.","D'":"From high C, lift left thumb.","E'":"From high D, roll right thumb off its hole.","F'":"From high E, lift left pinky. Everything is open."};
+function pick(n){$('big').innerHTML=pic(n,1);$('say').textContent=label(n)[0].toUpperCase()+label(n).slice(1)+(n.includes('#')?` (also called ${FLAT[n.slice(0,2)]})`:'')+': '+HOW[n];[...$('notes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==n))}
+$('notes').innerHTML=Object.keys(F).map(n=>`<button data-n="${n.replace("'",'&#39;')}">${label(n)}</button>`).join('');
+$('notes').onclick=e=>{const n=e.target.dataset.n;if(n){pick(n);stop();audio();tone(semi(n),ac.currentTime+.02,.8)}};pick('G');
+document.querySelector('#all .row').innerHTML=Object.keys(F).map(n=>`<div class="n">${pic(n)}<b>${label(n)}</b><i>${HOW[n]}</i></div>`).join('');
+// ---- your own chart: the text box is the source, every edit rewrites it
+const pace=()=>{const v=+$('bpm').value;return v>=40&&v<=240?v:100};let song1=[],bad=[],sel=-1,shift=0,hist=[],at=-1,typed=0;
+const flat=()=>song1.flat(),find=i=>{for(const r of song1){if(i<r.length)return[r,i];i-=r.length}};
+let cur='';
+const save=()=>{try{localStorage.oc=JSON.stringify([$('ttl').value,$('src').value,pace(),cur])}catch{}};
+function push(typing){const now=Date.now(),e={s:$('src').value,k:shift,sel,t:$('ttl').value,v:pace(),id:cur};if(typing&&typed&&now-typed<1000&&at>0)hist[at]=e;else{hist=hist.slice(0,at+1);hist.push(e);if(hist.length>300)hist.shift();at=hist.length-1}hist.length=at+1;typed=typing?now:0}
+function draw(){stop();const p=parse($('src').value);song1=p.out;bad=p.bad;const all=flat();if(sel>=all.length||bad.length)sel=bad.length?-1:all.length-1;
+$('err').textContent=bad.length&&NUM.test($('src').value)?'Press Create to turn these notes into a chart.':bad.length?`I can't read: ${bad.join('  ')}. Fix that in the box, then you can shift and click notes again.`:'';
+const notes=all.filter(x=>x.m!=null),c=t=>notes.filter(x=>why(x.m)==t).length,lo=c('too low'),hi=c('too high'),sh=c('no fingering yet'),n=lo+hi+sh;
+$('fit').className=n?'no':'';$('fit').textContent=!notes.length?'Type some notes to start.':!n?`All ${notes.length} notes fit your ocarina.`:`${n} of ${notes.length} notes ${n==1?"doesn't":"don't"} fit: `+[lo&&lo+' too low',hi&&hi+' too high',sh&&sh+(sh==1?' sharp':' sharps')+' with no fingering yet'].filter(Boolean).join(', ')+'.';
+$('shift').textContent=shift?`Shifted ${shift>0?'up':'down'} ${Math.abs(shift)} half step${Math.abs(shift)==1?'':'s'} from the original.`:'';
+let i=0;$('mine').innerHTML=`<section class="song"><div class="top"><h2>${esc($('ttl').value||'My song')}</h2><button class="play" id="pl">Play</button></div><p></p>${song1.map(r=>{const a=i,h=`<div class="row">${r.map(x=>cell(x,r,` role="button" tabindex="0" data-i="${i}" aria-pressed="${i==sel}" aria-label="${label(key(x.m))}, ${beats(x.b)}${why(x.m)?', '+why(x.m):''}"`+(i++,''))).join('')}</div>`;return h+(sel>=a&&sel<i?panel(all[sel]):'')}).join('')}</section>`;
+if(sel>=0)$('mine').querySelector(`[data-i="${sel}"]`).classList.add('sel');
+for(const b of ['up','down','best'])$(b).disabled=!notes.length||!!bad.length;if(!bad.length&&notes.length){$('up').disabled=Math.max(...notes.map(x=>x.m))>=35;$('down').disabled=Math.min(...notes.map(x=>x.m))<=-24}
+$('undo').disabled=at<=0;$('redo').disabled=at>=hist.length-1;$('pl').disabled=!all.length;save();mark()}
+function panel(x){const L=[.25,.5,1,1.5,2,3,4];if(!L.includes(x.b))L.push(x.b);const rest=x.m==null;return `<div id="ed" role="group" aria-label="Fix this note"><div><strong>Pitch</strong><button id="e-dn"${rest||x.m<=-24?' disabled':''}>Lower</button><button id="e-up"${rest||x.m>=35?' disabled':''}>Higher</button><button id="e-hear"${rest?' disabled':''}>Hear it</button><button id="e-from">Play from here</button></div>
+<div><strong>Length</strong>${L.map(b=>`<button id="e-l${b*2}" data-b="${b}" aria-pressed="${b==x.b}">${beats(b)}</button>`).join('')}</div>
+<div><strong id="wl">Word</strong><input id="e-w" aria-labelledby="wl" autocomplete="off" value="${esc(x.w.replace(/_/g,' '))}"></div>
+<div><strong>Words</strong><button id="e-wl"${sel<1?' disabled':''}>Move words back</button><button id="e-wr">Move words along</button></div>
+<div><button id="e-prev"${sel<1?' disabled':''}>Previous note</button><button id="e-next"${sel>=flat().length-1?' disabled':''}>Next note</button><button id="e-add">Add a note after</button><button id="e-del">Delete</button><button id="e-done">Done</button></div></div>`}
+function refocus(id){const e=id=='note'?$('mine').querySelector('.sel'):$(id);if(e&&!e.disabled)e.focus({preventScroll:true});else $('mine').querySelector('.sel')?.focus({preventScroll:true})}
+function apply(typing){song1=song1.filter(r=>r.length);$('src').value=write(song1);push(typing);draw()}
+const hear=()=>{const x=flat()[sel];if(x&&x.m!=null){stop();audio();tone(x.m,ac.currentTime+.02,.5)}};
+function choose(i,f='note'){sel=i;draw();refocus(f);hear()}
+function move(k){flat().forEach(x=>{if(x.m!=null)x.m+=k});shift+=k;apply()}
+function fitting(ms){let b;for(let k=-48;k<=48;k++){const w=ms.map(m=>why(m+k)),c=[w.filter(Boolean).length,w.filter(x=>x[0]=='t').length,ms.filter(m=>key(m+k).includes('#')).length,Math.abs(k),k<0?0:1];if(!b||c.map((v,i)=>v-b.c[i]).find(v=>v)<0)b={k,c}}return b}
+function best(){const b=fitting(flat().filter(x=>x.m!=null).map(x=>x.m));
+if(b.k)move(b.k);$('shift').textContent=(b.k?$('shift').textContent+' ':'')+(b.c[0]?`This is the closest fit I can find. ${b.c[0]==1?'One note still needs':'Some notes still need'} fixing.`:b.k?'Everything fits here.':'It already fits, so nothing changed.')}
+function edit(id,b){const f=find(sel);if(!f)return;const[r,i]=f,x=r[i];
+if(id=='e-dn'||id=='e-up'){x.m+=id=='e-up'?1:-1;apply();refocus(id);hear()}
+else if(b){x.b=b;apply();refocus(id)}
+else if(id=='e-hear')hear();
+else if(id=='e-wl'||id=='e-wr'){slide(id=='e-wr');apply();refocus(id)}
+else if(id=='e-prev'||id=='e-next')choose(sel+(id=='e-next'?1:-1),id);
+else if(id=='e-add'){r.splice(i+1,0,{m:x.m,b:1,w:''});sel++;apply();refocus('e-up');hear()}
+else if(id=='e-del'){r.splice(i,1);if(sel>=flat().length)sel--;apply();refocus('note')}
+else if(id=='e-done'){const o=sel;sel=-1;draw();$('mine').querySelector(`[data-i="${o}"]`)?.focus({preventScroll:true})}}
+$('mine').onclick=e=>{const b=e.target.closest('button'),n=e.target.closest('.n');if(b?.id=='pl')play(b,$('mine'),song1,pace());else if(b?.id=='e-from')play(b,$('mine'),song1,pace(),sel);else if(b)edit(b.id,+b.dataset.b);else if(n&&!bad.length)choose(+n.dataset.i)};
+$('mine').onkeydown=e=>{const n=e.target.closest('.n');if(!n||bad.length||e.ctrlKey||e.metaKey||e.altKey)return;const i=+n.dataset.i,k=e.key,N=flat().length;
+if(k=='Enter'||k==' ')choose(i);else if(k=='ArrowRight'&&i<N-1)choose(i+1);else if(k=='ArrowLeft'&&i)choose(i-1);
+else if(sel==i&&(k=='ArrowUp'||k=='ArrowDown')){const id=k=='ArrowUp'?'e-up':'e-dn';if(!$(id).disabled){edit(id);refocus('note')}}
+else if(sel==i&&(k=='Delete'||k=='Backspace'))edit('e-del');else if(sel==i&&k=='Escape')edit('e-done');else return;e.preventDefault()};
+$('mine').addEventListener('input',e=>{if(e.target.id!='e-w'||e.isComposing)return;const c=e.target.selectionStart,[r,i]=find(sel);r[i].w=e.target.value.replace(/\s/g,'_');apply(1);refocus('e-w');$('e-w').setSelectionRange(c,c)});
+$('mine').addEventListener('compositionend',e=>{if(e.target.id=='e-w')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+function step(d){if(!hist[at+d])return;at+=d;typed=0;({s:$('src').value,k:shift,sel,t:$('ttl').value,v:$('bpm').value,id:cur}=hist[at]);draw()}
+$('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);$('up').onclick=()=>move(1);$('down').onclick=()=>move(-1);$('best').onclick=best;
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k=='z'||k=='y'){e.preventDefault();step(k=='y'||e.shiftKey?1:-1)}});
+try{const s=JSON.parse(localStorage.oc);if(s){[$('ttl').value,$('src').value]=s;$('bpm').value=s[2]||100;cur=typeof s[3]=='string'?s[3]:''}}catch{}
+$('ttl').oninput=()=>{hist[at].t=$('ttl').value;draw()};$('bpm').oninput=()=>{stop();hist[at].v=pace();save();mark()};$('bpm').onchange=()=>{$('bpm').value=pace();mark()};$('src').oninput=()=>{shift=0;sel=-1;push(1);draw()};push();
+// ---- Songbook. Songs are kept in this browser and nowhere else.
+// A song is {id, t: name, s: notes and words, v: speed, at: when saved}.
+let book=[],sure='';
+try{const b=JSON.parse(localStorage.ocbook);if(Array.isArray(b))book=b.filter(x=>x&&typeof x.id=='string'&&typeof x.s=='string')}catch{}
+const stash=()=>{try{localStorage.ocbook=JSON.stringify(book);return true}catch{return false}};
+const same=x=>x&&x.s==$('src').value&&x.t==($('ttl').value.trim()||'My song')&&x.v==pace();
+function mark(){const x=book.find(b=>b.id==cur);if(cur&&!x)cur='';$('keepit').textContent=x?'Save changes':'Save to Songbook';$('keepit').disabled=!flat().length||bad.length>0||!!same(x);$('copyit').hidden=!x||!!same(x);$('kept').textContent=!x?'':same(x)?'Saved in your Songbook.':'You have changes that are not saved yet.';
+for(const li of $('list').children)li.classList.toggle('now',li.dataset.id==cur)}
+function shelve(){const l=$('list');l.textContent='';for(const x of [...book].sort((a,b)=>String(a.t).localeCompare(String(b.t))||a.at-b.at)){const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),m=document.createElement('small'),n=parse(x.s).out.flat().filter(y=>y.m!=null).length;li.dataset.id=x.id;b.textContent=x.t;m.textContent=`${n} note${n==1?'':'s'}, speed ${x.v}`;d.append(b,m);
+const bt=(t,c,a)=>{const e=document.createElement('button');e.textContent=t;e.className=c;e.dataset.a=a;e.setAttribute('aria-label',t+': '+x.t);return e};li.append(d,bt('Practise','go','open'),sure==x.id?bt('Yes, delete it','sure','yes'):bt('Delete','','ask'));if(sure==x.id)li.append(bt('Keep it','','no'));l.append(li)}
+$('bookp').hidden=book.length>0;mark()}
+function keep(copy){if($('keepit').disabled&&!copy||!flat().length||bad.length)return;const t=$('ttl').value.trim()||'My song';$('ttl').value=t;let x=copy?null:book.find(b=>b.id==cur);if(!x){x={id:crypto.randomUUID()};book.push(x);cur=x.id}
+Object.assign(x,{t,s:$('src').value,v:pace(),at:Date.now()});hist[at].id=cur;hist[at].t=t;$('bmsg').textContent=stash()?'':"This browser won't let me save on this device. Copy your notes from More tools to be safe.";draw();shelve()}
+function drop(id){sure='';const x=book.find(b=>b.id==id);if(!x)return shelve();
+book=book.filter(b=>b.id!=id);stash();$('bmsg').textContent=`Deleted ${x.t}.`;shelve()}
+function openSong(id){const x=book.find(b=>b.id==id);if(!x)return;stop();quiet();cur=id;shift=0;sel=-1;made='';$('src').value=x.s;$('ttl').value=x.t;$('bpm').value=x.v;push();draw();$('pl').focus({preventScroll:true});$('mine').scrollIntoView()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const id=b.closest('li').dataset.id,a=b.dataset.a;$('bmsg').textContent='';if(a=='open')openSong(id);else if(a=='yes')drop(id);else{sure=a=='ask'?id:'';shelve();$('list').querySelector(`[data-id="${CSS.escape(id)}"] button:nth-of-type(2)`)?.focus()}};
+$('keepit').onclick=()=>keep(false);$('copyit').onclick=()=>keep(true);
+// ---- pasted notes with numbers (G5. A5. C6~), and pasted words
+const glue=(a,b)=>!a?b:!b?a:a.endsWith('-')?a+b:a+'_'+b;
+// Moves the words from the chosen note onward by one note. A word with nowhere to go joins its neighbour.
+function slide(on){const all=flat(),ns=all.filter(x=>x.m!=null||x==all[sel]),i=ns.indexOf(all[sel]);
+if(on){const z=ns.length-1;if(i==z)return;ns[z].w=glue(ns[z-1].w,ns[z].w);for(let k=z-1;k>i;k--)ns[k].w=ns[k-1].w;ns[i].w=''}
+else{if(i<1)return;ns[i-1].w=glue(ns[i-1].w,ns[i].w);for(let k=i;k<ns.length-1;k++)ns[k].w=ns[k+1].w;ns.at(-1).w=''}}
+const JA=/[\u3040-\u30ff\u4e00-\u9fff\u3005\uac00-\ud7af]/;
+function split1(w){
+if(JA.test(w))return w.match(/[\u3040-\u30ff\u4e00-\u9fff\u3005\uac00-\ud7af][ぁぃぅぇぉゃゅょっゎァィゥェォャュョッヮー]*|[^\u3040-\u30ff\u4e00-\u9fff\u3005\uac00-\ud7af]+/g).reduce((a,x)=>{if(a.length&&!/[\p{L}\p{N}]/u.test(x))a[a.length-1]+=x;else a.push(x);return a},[]);
+const c=w.match(/^(some|there|where|here|home|ever|like|time|fire|one)(?=[a-z]{3,})(?!where$|thing$)/i)||w.match(/^(some|every|any|no)(?=(where|thing|one|body)\b)/i);
+if(c&&c[0].length<w.length&&!/^(ones|onely|timer|homes|likely|firer)/i.test(w))return[...split1(c[0]),...split1(w.slice(c[0].length))];
+const p=[...w].map(x=>x.normalize('NFD')[0].toLowerCase()),v=i=>/[aeiou]/.test(p[i])&&!(p[i]=='u'&&p[i-1]=='q')||p[i]=='y'&&i>0&&!/[aeiou]/.test(p[i+1]||''),L=p.join('').replace(/[^a-z]+$/,''),n=L.length;let g=[];
+for(let i=0;i<n;i++)if(v(i)){const q=g.at(-1),two=p[i-1]+p[i];if(q&&q[1]==i-1&&!(/^(ia|io|eo|ua|iu)$/.test(two)&&!/[tscg]$/.test(p.slice(0,i-1).join(''))&&!/^peo/.test(L)))q[1]=i;else g.push([i,i])}
+if(g.length>1){const z=g.at(-1),e=p[z[0]]=='e'&&z[0]==z[1];if(e&&(z[0]==n-1&&!/[^aeiouy]le$/.test(L)||/es$/.test(L)&&z[0]==n-2&&!/(s|x|z|ch|sh|c|g|[^aeiouy]l)es$/.test(L)||/ed$/.test(L)&&z[0]==n-2&&!/[td]ed$/.test(L)))g.pop()}
+if(g.length<2)return[w];const cut=[];for(let k=1;k<g.length;k++){const a=g[k-1][1]+1,b=g[k][0],m=b-a,t=p.slice(a,b).join('');cut.push(m<2?a:/(ch|sh|th|ph|wh|[bcdfgkpt]r|[bcfgkp]l|[^l]tl|[^l]dl|gl)$/.test(t)&&!(k==g.length-1&&/ing$/.test(L)&&/^ng$/.test(t))?b-2:b-1)}
+const h=[...w];return[...cut,h.length].map((c,i)=>h.slice(i?cut[i-1]:0,c).join(''))}
+// A syllable that the same word carries on from ends in a hyphen.
+const syllables=t=>t.split(/\s+/).filter(x=>/[\p{L}\p{N}]/u.test(x)).flatMap(w=>{const a=w.split(/[-‐‑]+/).filter(Boolean),q=a.length>1?a:split1(w);return q.map((x,i)=>i<q.length-1&&!JA.test(x)?x+'-':x)});
+// Puts syllables under notes, skipping rests. Any left over join the last one, so that none is lost.
+function lay(ns,sy){ns=ns.filter(x=>x.m!=null);ns.forEach((x,i)=>x.w=sy[i]||'');if(ns.length)for(const x of sy.slice(ns.length))ns.at(-1).w=glue(ns.at(-1).w,x);return sy.length-ns.length}
+const NUM=/(^|[^a-z])[a-g][#b♯♭]?[`'’]?\d/i;
+// Puts every "words: notes" on its own line, for text that lost its line breaks when it was copied.
+// "(pause)" in the words, however it is closed, becomes one mark: a silent beat.
+const HUSH='\u2016',hush=t=>t.replace(/[(\[][ \t]*(?:pause|rest|break)[ \t]*_*[ \t]*[)\]]?/gi,` ${HUSH} `).replace(/^\s*(?:pause|break)\s*$/gim,HUSH).replace(/,(?=[^\s,])/g,', ');
+const unrun=t=>t.replace(/[`*_•]/g,'').split('\n').map(l=>(l.match(/[:：]/g)||[]).length<2?l:l.replace(/([:：]\s*(?:[(\s]*(?:[a-g][#b♯♭]?\d|r\b)[.~～)\s]*(?:[-–—]+(?=[\s.)]|$))?)+)(?=(?:\u2016\s*)*\(?(?![a-g][#b♯♭]?\d|r\b)\p{L})/giu,(m)=>{const k=m.match(/\(\s*$/);return k?m.slice(0,-k[0].length)+'\n'+k[0]:m+'\n'})).join('\n');
+function read(txt){txt=unrun(hush(txt));const plain=[],sung=[],all=[],skip=[];let held='';
+for(let l of txt.split('\n')){l=l.replace(/[`*_•]/g,'').replace(/^\s*(?:[-–]|\d+[.)])\s+/,'').trim();if(!l)continue;
+if(l==HUSH){if(held)held+=' '+HUSH;else if(all.length)all.at(-1).after=1;continue}
+const take=t=>{const ns=[];const rest=t.replace(/([a-g])([#b♯♭]?)(\d)([.~～\-–—]*)|\br\b([.~～\-–—]*)/gi,(_,n,a,o,h,h2)=>{const x=h??h2??'';ns.push({m:n?LET[n.toUpperCase()]+(/[#♯]/.test(a)?1:a?-1:0)+12*(o-5):null,b:1+(x.match(/[~～\-–—]/g)||[]).length,w:''});return ' '});return ns.some(x=>x.m!=null)&&!/[^\s.,;|()[\]/]/.test(rest)?ns:null};
+let ns=take(l),w='';if(!ns){const i=Math.max(l.lastIndexOf(':'),l.lastIndexOf('：'));if(i>0){ns=take(l.slice(i+1));w=l.slice(0,i)}}
+if(!ns){if(l.includes('-')||l.includes(HUSH)||held)held+=' '+l;else skip.push(l);continue}if(held){if(w)w=held+' '+w;else skip.push(held.trim());held=''}const e={ns,w};all.push(e);(w?sung:plain).push(e)}
+if(held.trim())skip.push(held.replaceAll(HUSH,'').trim());
+// The same tune is often given twice, once as notes alone and once with words. Keep the one with words.
+const sig=a=>a.flatMap(e=>e.ns.map(x=>x.m+'/'+x.b)).join();return{rows:sung.length&&sig(sung)==sig(plain)?sung:all,skip}}
+function create(){const p=parse($('src').value);if(!p.bad.length)return $('err').textContent=p.out.length?'Your chart is ready below.':'Type or paste some notes first.';
+if(!NUM.test($('src').value))return;const{rows:q,skip}=read($('src').value);if(!q.length)return $('err').textContent="I couldn't find any notes I can read. Try one line at a time.";
+const msg=[],ms=q.flatMap(e=>e.ns).filter(x=>x.m!=null).map(x=>x.m),out=k=>ms.filter(m=>m+k<LOW||m+k>HIGH).length;let k=0;for(const c of [12,-12,24,-24,36,-36])if(out(c)<out(k))k=c;
+q.forEach((e,i)=>{for(const x of e.ns)if(x.m!=null){x.m+=k;while(x.m>35)x.m-=12;while(x.m<-24)x.m+=12}if(e.w){const ps=e.w.split(HUSH).map(syllables),sy=ps.flat(),n=e.ns.filter(x=>x.m!=null).length;if(lay(e.ns,sy))msg.push(`Line ${i+1} has ${sy.length} syllables but ${n} notes, so check that one.`);
+const at=[];let c=0;for(const p of ps.slice(0,-1)){c+=p.length;at.push(Math.min(c,n))}const o=[];let q=0;const rest=()=>o.push({m:null,b:1,w:''});for(const a of at)if(a==0)rest();for(const x of e.ns){o.push(x);if(x.m!=null){q++;for(const a of at)if(a==q)rest()}}e.ns=o}if(e.after)e.ns.push({m:null,b:1,w:''})});
+song1=q.map(e=>e.ns);shift=0;sel=-1;apply();if(k)msg.unshift(`I moved it ${k>0?'up':'down'} ${Math.abs(k)/12} octave${Math.abs(k)>12?'s':''} to fit your ocarina.`);if(skip.length)msg.push(`I skipped: ${skip.map(x=>x.length>40?x.slice(0,40)+'...':x).join(' / ')}`);
+$('err').textContent=['Done! Your chart is below.',...msg].join(' ')}
+$('create').onclick=create;
+const wordLines=t=>unrun(hush(t)).split('\n').map(l=>{const i=Math.max(l.lastIndexOf(':'),l.lastIndexOf('：'));return i>0&&NUM.test(l.slice(i+1))?l.slice(0,i):NUM.test(l)&&!/[h-z]/i.test(l)?'':l}).flatMap(l=>l.split(HUSH)).map(syllables).filter(x=>x.length);
+// Lines of words onto a tune. Each line gets a run of notes about as long as it has syllables, ending where the tune
+// pauses if it can. Returns the chart's rows, and how many notes were left without a line.
+function match(all,L){const ns=[];for(const x of all)if(x.m==null){if(ns.length)ns.at(-1).push(x);else ns.push([x])}else if(ns.length==1&&ns[0].every(y=>y.m==null))ns[0].push(x);else ns.push([x]);
+const N=ns.length,K=L.length,S=L.reduce((a,l)=>a+l.length,0),main=g=>g.find(x=>x.m!=null),bs=ns.map(g=>main(g).b).sort((a,b)=>a-b),mid=bs[N>>1];
+const pause=ns.map(g=>Math.min(1,(g.reduce((a,x)=>a+(x.m==null&&x!=g[0]?x.b*1.5:0),0)+Math.max(0,main(g).b-mid))/3));
+// Far more notes than syllables means that the song goes on after the words do.
+const over=N/S>1.7,f=over?1.25:N/S,INF=1e9,D=Array.from({length:K+1},()=>new Float64Array(N+1).fill(INF)),P=Array.from({length:K+1},()=>new Int32Array(N+1));D[0][0]=0;
+const few=N<K;const far=[0];for(const l of L)far.push(far.at(-1)+l.length*f);if(!few)for(let k=1;k<=K;k++){const e=L[k-1].length*f,top=Math.ceil(e*3+4);for(let n=k;n<=N;n++)for(let c=1;c<=top&&c<=n;c++){if(D[k-1][n-c]>=INF)continue;const v=D[k-1][n-c]+(c-e)**2/(e+1)+(1-pause[n-1])*2+.05*(n-far[k])**2/(e+1);if(v<D[k][n]){D[k][n]=v;P[k][n]=n-c}}}
+let end=N;if(!few){let b=INF;for(let n=K;n<=N;n++){const v=D[K][n]+(N-n)*(over?.25:6);if(v<b){b=v;end=n}}}
+const rows=[];if(few){lay(all,L.flat());return{rows:[all],left:0}}
+for(let k=K,n=end;k>0;n=P[k][n],k--)rows.unshift([P[k][n],n]);
+const out=rows.map(([a,b],k)=>{const g=ns.slice(a,b),t=g.map(main),y=L[k];t.forEach(x=>x.w='');
+if(y.length>=t.length)y.forEach((w,q)=>{const x=t[Math.floor(q*t.length/y.length)];x.w=glue(x.w,w)});
+else{const skip=new Set(t.map((x,q)=>[x.b,-q,q]).slice(1).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).slice(0,t.length-y.length).map(z=>z[2]));let q=0;t.forEach((x,z)=>{if(!skip.has(z))x.w=y[q++]})}
+return g.flat()});
+const tail=ns.slice(end).flat();tail.forEach(x=>x.w='');for(let q=0;q<tail.length;q+=8)out.push(tail.slice(q,q+8));return{rows:out,left:N-end}}
+// Notes by name, such as "Intro: High D - Low Bb - F". What comes before the colon is a title, not words to sing.
+function named(txt){const rows=[];let marks=0,lines=0;for(let l of txt.split('\n')){l=hush(l).replace(/[`*•]/g,'').trim();if(!l)continue;lines++;const i=Math.max(l.lastIndexOf(':'),l.lastIndexOf('：')),t=l.slice(i+1).trim();
+if(t==HUSH){if(rows.length)rows.at(-1).push({m:null,b:1,w:''});continue}
+const ns=[],left=t.replace(/(?<![\p{L}])(?:(high|low)\s+)?([a-g])(?:([#♯])|([b♭])|\s+(sharp|flat))?(?![\p{L}\d'’,]*[\p{L}\d'’])|\u2016/giu,(q,o,n,a,f,w)=>{if(q==HUSH){ns.push({m:null,b:1,w:''});return ''}if(o)marks++;ns.push({m:LET[n.toUpperCase()]+(a||/sharp/i.test(w||'')?1:f||/flat/i.test(w||'')?-1:0)+(!o?0:/high/i.test(o)?12:-12),b:1,w:''});return ''});
+if(ns.some(x=>x.m!=null)&&!/[^\s\-–—,.|()[\]>→]/.test(left)&&(/\s[-–—,|>→]\s/.test(t)||i>=0||ns.length>2)){if(/[-–—,|>→]/.test(t))marks++;rows.push(ns)}}
+return marks&&rows.length?rows:null}
+const isTune=t=>{const p=parse(t);return p.out.length>0&&!p.bad.length};
+const FIRST=$('src').defaultValue;let made='';
+function putWords(L){const m=match(flat(),L);song1=m.rows;for(const r of song1)delete r.extra;sel=-1;apply();const n=flat().filter(x=>x.m!=null).length,y=L.flat().length;return m.left>8?` The last ${m.left} notes have no words, so the song may repeat a part that isn't in your words.`:y>n*1.3?` There are more syllables (${y}) than notes (${n}), so some share a note.`:''}
+async function makeIt(){if(busy)return;const t=$('inp').value.trim(),nm=t&&!isTune(t)&&!NUM.test(t)?named(t):null,tune=t&&(isTune(t)||read(t).rows.length>0);
+if(clip){const L=t&&!nm&&!isTune(t)?wordLines(t):[],id=[$('from').value,$('secs').value,$('kind').value].join();if(L.length&&made==clip.name+id&&flat().some(x=>x.m!=null)&&!bad.length)return tell('Done! I kept your notes and put the words in again.'+putWords(L));return convert(L,id)}
+if(!t)return tell('Choose a song file, or paste something in the box first.');
+if(nm){cur='';$('ttl').value='My song';made='';song1=nm;shift=0;sel=-1;apply();return tell(`Done! I found ${nm.flat().filter(x=>x.m!=null).length} notes in ${nm.length} line${nm.length==1?'':'s'}. They don't say how long each note is, so every note is 1 beat. Click a note to change its length.`)}
+if(tune){if(cur){cur='';$('ttl').value='My song'}$('src').value=t;push();draw();made='';create();return tell($('err').textContent)}
+const L=wordLines(t);if(!L.length||bad.length||$('src').value==FIRST||!flat().some(x=>x.m!=null))return tell('Those are words with no tune. Choose a song file too, or a recording of you singing it, so I know the notes.');
+tell('Done! I put the words on your chart.'+putWords(L))}
+$('make').onclick=makeIt;
+// ---- song file to tabs. The work is done in this browser: listener.js hears the notes, convert.js picks out the tune.
+let clip=null,job=0,busy=false,rec=null;
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),tell=t=>$('upmsg').textContent=t;
+const load=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=()=>{e.remove();no(Error('load'))};document.head.append(e)});
+let tools;const getTools=()=>tools??=Promise.all(['listener.js','model.js','engine.js','convert.js'].map(load)).catch(e=>{tools=null;throw e});
+function quiet(){if(rec){const r=rec;rec=null;r.onended=null;try{r.stop()}catch{}}$('hearf').textContent='Play this part';$('hearv').textContent='Hear just the singing'}
+async function open1(f){if(!f||busy)return;const j=++job;quiet();clip=null;$('opts').hidden=true;$('fname').textContent=f.name;if(f.size>8e7)return tell('That file is too big. Try one under 80 MB.');tell('Opening the song...');
+try{const a=await new OfflineAudioContext(1,1,22050).decodeAudioData(await f.arrayBuffer());if(j!=job)return;const n=a.numberOfChannels,x=new Float32Array(a.length);for(let c=0;c<n;c++){const d=a.getChannelData(c);for(let i=0;i<d.length;i++)x[i]+=d[i]/n}
+if(a.duration<1)return tell('That recording is too short.');$('hearv').hidden=true;clip={x,f,d:a.duration,name:f.name.replace(/\.[^.]+$/,'')};$('from').max=Math.max(0,Math.floor(a.duration)-1);$('from').value=0;$('fromt').textContent='0:00';$('opts').hidden=false;tell(`Got it, ${mmss(a.duration)} long. A whole song can take a minute or two.`)}
+catch{if(j==job)tell("I couldn't open that file. Try an MP3 or WAV.")}}
+let voiceTools;const getVoice=()=>voiceTools??=Promise.all(['voice-runtime.js','voice-engine.js','voice-model.js','voice.js'].map(load)).catch(e=>{voiceTools=null;throw e});
+// The singing in the chosen part, as one channel at 22050 Hz. Kept, so that it is only worked out once.
+async function singing(){const a=+$('from').value,n=+$('secs').value,id=a+'/'+n;if(clip.vid==id)return clip.v;tell('Loading the voice finder. The first time takes a bit longer...');await getVoice();
+const b=await new OfflineAudioContext(2,1,44100).decodeAudioData(await clip.f.arrayBuffer()),cut=c=>b.getChannelData(c).slice(a*44100,(a+n)*44100),L=cut(0),R=b.numberOfChannels>1?cut(1):L;
+tell('Taking the band out...');const v=await Voice.only(L,R,x=>$('prog').value=x/2);const o=new OfflineAudioContext(1,Math.ceil(v.length/2),22050),B=o.createBuffer(1,v.length,44100);B.copyToChannel(v,0);const s=o.createBufferSource();s.buffer=B;s.connect(o.destination);s.start();
+clip.v=(await o.startRendering()).getChannelData(0).slice();clip.vid=id;return clip.v}
+const part=()=>{const a=+$('from').value*22050;return clip.x.slice(a,a+$('secs').value*22050)};
+function lines(ns){const o=[];let r=[];for(const n of ns){r.push({m:n.p,b:n.b,w:''});if(r.length==8){o.push(r);r=[]}}if(r.length)o.push(r);return o}
+async function convert(L=[],id=''){if(!clip||busy)return;busy=true;stop();quiet();for(const i of ['pickf','make','from','secs','kind','hearv'])$(i).disabled=true;$('prog').hidden=false;$('prog').value=0;tell('Getting ready...');
+try{await getTools();tell('Listening for the notes...');await new Promise(r=>setTimeout(r,30));const kind=$('kind').value,sung=kind=='voice',x=sung?await singing():part();if(sung){$('hearv').hidden=false;tell('Listening to the singing...')}if(clip.tid!=id){const heard=await Listener.listen(x,v=>$('prog').value=sung?.5+v/2:v,sung?{hi:1100,frame:.2}:{});clip.tune=Convert.melody(heard,kind=='full',sung);clip.tid=id}const tune=clip.tune;
+if(tune.length<2)tell("I didn't hear a clear tune there. Try a different part, or change what's playing.");
+else{const raw=Convert.beats(tune,Convert.speed(tune)),bpm=Convert.pace(tune,raw),ns=raw.map(n=>({p:n.p==null?null:n.p-72,b:n.b})),{k}=fitting(ns.filter(n=>n.p!=null).map(n=>n.p));
+for(const n of ns)if(n.p!=null){n.p+=k;while(n.p>35)n.p-=12;while(n.p<-24)n.p+=12}
+song1=lines(ns);shift=k;sel=-1;cur='';$('ttl').value=clip.name;$('bpm').value=bpm;let more='';if(L.length)more=putWords(L);else apply();made=clip.name+id;tell(`Done! I heard ${tune.length} notes. Play the chart, compare it with the song, and click any note that sounds wrong.${more}`)}}
+catch(e){console.warn(e);tell("Something went wrong while listening. Reload the page and try a shorter part.")}
+busy=false;$('prog').hidden=true;for(const i of ['pickf','make','from','secs','kind','hearv'])$(i).disabled=false}
+$('pickf').onclick=()=>$('file').click();$('file').onchange=e=>{open1(e.target.files[0]);e.target.value=''};
+const moved=()=>{quiet();$('hearv').hidden=!(clip&&clip.vid==$('from').value+'/'+$('secs').value)};$('from').oninput=()=>{moved();$('fromt').textContent=mmss($('from').value)};$('secs').onchange=moved;
+const hearIt=(id,get)=>$(id).onclick=()=>{const mine=rec?.id==id;quiet();if(mine)return;stop();audio();const x=get(),b=ac.createBuffer(1,x.length,22050);b.copyToChannel(x,0);rec=ac.createBufferSource();rec.id=id;rec.buffer=b;rec.connect(ac.destination);rec.onended=quiet;rec.start();$(id).textContent='Stop'};
+hearIt('hearf',part);hearIt('hearv',()=>clip.v);
+document.addEventListener('click',e=>{if(rec&&e.target.closest('.play,#mine,#notes'))quiet()},true);
+for(const t of ['dragover','drop','dragleave'])$('up1').addEventListener(t,e=>{e.preventDefault();$('up1').classList.toggle('over',t=='dragover');if(t=='drop')open1(e.dataTransfer.files[0])});
+// Printing shows every ready-made song, open or not.
+let shut=[];addEventListener('beforeprint',()=>{shut=[...document.querySelectorAll('#songs details:not([open])')];shut.forEach(d=>d.open=true)});addEventListener('afterprint',()=>{shut.forEach(d=>d.open=false);shut=[]});
+draw();shelve();
+}</script></body></html>
